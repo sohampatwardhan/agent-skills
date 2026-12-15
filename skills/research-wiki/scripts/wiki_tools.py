@@ -699,8 +699,10 @@ const color = t => COLORS[t] || "#78716c";
 const on = {type:new Set(DATA.nodes.map(n=>n.type)), confidence:new Set(DATA.nodes.map(n=>n.confidence))};
 const f = document.getElementById("filters");
 for (const dim of ["type","confidence"]) for (const v of on[dim]) {
-  const l = document.createElement("label"); l.innerHTML = `<input type=checkbox checked> ${dim}: ${v||"unset"} `;
-  l.querySelector("input").onchange = e => { e.target.checked ? on[dim].add(v) : on[dim].delete(v); apply(); };
+  const l = document.createElement("label"), box = document.createElement("input");
+  box.type = "checkbox"; box.checked = true;
+  box.onchange = e => { e.target.checked ? on[dim].add(v) : on[dim].delete(v); apply(); };
+  l.append(box, document.createTextNode(` ${dim}: ${v||"unset"} `));
   f.appendChild(l);
 }
 const svg = d3.select("svg"), g = svg.append("g");

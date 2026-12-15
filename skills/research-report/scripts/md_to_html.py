@@ -47,6 +47,12 @@ def frontmatter(text):
     return meta, text
 
 
+def safe_href(url):
+    """Allow http(s), mailto, in-page anchors and scheme-less relative links; refuse javascript:, data: and the rest."""
+    scheme = re.match(r"\s*([A-Za-z][A-Za-z0-9+.-]*):", url)
+    return scheme is None or scheme.group(1).lower() in ("http", "https", "mailto")
+
+
 def inline(text, cite_links=True):
     codes = []
 
@@ -59,14 +65,18 @@ def inline(text, cite_links=True):
 
     def keep_link(m):
         label, url = m.group(1), m.group(2)
+        if not safe_href(url):
+            links.append(inline(label, False))
+            return f"\x01{len(links) - 1}\x01"
         ext = ' target="_blank" rel="noopener"' if re.match(r"https?:", url) else ""
         links.append(f'<a href="{html.escape(url, quote=True)}"{ext}>{inline(label, False)}</a>')
         return f"\x01{len(links) - 1}\x01"
 
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", keep_link, text)
     text = html.escape(text, quote=False)
-    text = re.sub(r"(?<![\"'=])\b(https?://[^\s<>()]+[^\s<>().,;:])",
-                  r'<a href="\1" target="_blank" rel="noopener">\1</a>', text)
+    text = re.sub(r"(?<![\"'=])\b(https?://[^\s<>()\"']+[^\s<>().,;:\"'])",
+                  lambda u: f'<a href="{html.escape(u.group(1), quote=True)}" target="_blank" rel="noopener">{u.group(1)}</a>',
+                  text)
     text = re.sub(r"\*\*(.+?)\*\*|__(.+?)__", lambda m: f"<strong>{m.group(1) or m.group(2)}</strong>", text)
     text = re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\*)|(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)",
                   lambda m: f"<em>{m.group(1) or m.group(2)}</em>", text)
