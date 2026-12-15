@@ -1,0 +1,4 @@
+interface:
+  display_name: "Transcribe Recordings"
+  short_description: "Turn audio and video into Markdown transcripts"
+  default_prompt: "Use $transcribe-recordings to transcribe this recording and save a timestamped Markdown transcript."
