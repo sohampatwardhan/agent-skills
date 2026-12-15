@@ -48,9 +48,17 @@ def frontmatter(text):
 
 
 def safe_href(url):
-    """Allow http(s), mailto, in-page anchors and scheme-less relative links; refuse javascript:, data: and the rest."""
-    scheme = re.match(r"\s*([A-Za-z][A-Za-z0-9+.-]*):", url)
-    return scheme is None or scheme.group(1).lower() in ("http", "https", "mailto")
+    """Return a link target safe for href, or None.
+
+    Browsers drop control characters and spaces before reading a scheme, so do the same first,
+    then allow only http(s), mailto, in-page anchors and relative paths.
+    """
+    url = re.sub(r"[\x00-\x20\x7f]", "", url)
+    if re.match(r"(?i)(https?://|mailto:)", url):
+        return url
+    if re.match(r"[#/.?]|[A-Za-z0-9_~-]", url) and not re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", url):
+        return url
+    return None
 
 
 def inline(text, cite_links=True):
@@ -64,8 +72,8 @@ def inline(text, cite_links=True):
     links = []
 
     def keep_link(m):
-        label, url = m.group(1), m.group(2)
-        if not safe_href(url):
+        label, url = m.group(1), safe_href(m.group(2))
+        if url is None:
             links.append(inline(label, False))
             return f"\x01{len(links) - 1}\x01"
         ext = ' target="_blank" rel="noopener"' if re.match(r"https?:", url) else ""
