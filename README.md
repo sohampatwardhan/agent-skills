@@ -10,6 +10,7 @@ The versions come from each skill's `metadata.version`. The table is generated, 
 
 | Skill | Version | What it does |
 | --- | --- | --- |
+| [`code-documenting`](skills/code-documenting/SKILL.md) | 1.0.0 | Use when writing or improving documentation comments for code — API doc comments, docstrings, doc-generator input — in Java (Javadoc), C/C++/others (Doxygen), JavaScript/TypeScript (JSDoc/TSDoc), Swift (DocC), or Rust (rustdoc); when adding or fixing /** */, ///, //!, or /*! |
 | [`dev-digest`](skills/dev-digest/SKILL.md) | 1.0.0 | Use when the user wants a roundup of recent external developments on topics they follow: "dev digest", "daily digest", "news digest", "dev news", "what happened this week in X", "what's new in" a field or tool, or a recurring or scheduled briefing across community forums, social media, blogs, release notes and new papers. |
 | [`morning-briefing`](skills/morning-briefing/SKILL.md) | 1.0.0 | Use when the user asks for a morning briefing, daily briefing, daily digest, start-of-day summary, or "what's on today", "start my day", "what should I work on", "what's due", "what did I miss", "catch me up", "today's priorities", "my agenda", or a consolidated view across calendar, email, GitHub issues and pull requests, git activity, and course deadlines. |
 | [`read-agent-conversations`](skills/read-agent-conversations/SKILL.md) | 1.0.0 | Read and synthesize local conversation history across supported agent tools without assuming the host agent, operating system, shell, skill installation root, or conversation-store location. |
