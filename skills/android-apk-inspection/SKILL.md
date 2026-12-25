@@ -1,26 +1,25 @@
 ---
 name: android-apk-inspection
-description: Use this when inspecting or decompiling a user-provided Android APK, split APK, or AAB file to examine its manifest, resources, UI structure, or code.
-license: MIT
+description: "Use this when inspecting or decompiling an Android app from a Play Store link, package name, or APK, split APK, or AAB file to examine its manifest, resources, UI structure, or code."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
-
 # Android APK Inspection
 
-Use this workflow for read-only inspection and decompilation of an Android APK, split APK bundle, or AAB file to examine its manifest, resources, UI structure, and application code.
+Use this workflow for read-only inspection and decompilation of an Android app—from a user-provided `.apk`/split APK/`.aab` file, an `adb pull` from the user's own device, or a Google Play Store link / package name for a free public app—to examine its manifest, resources, UI structure, backend routes, and application code.
 
 ## Ground rules
 
-- Start from an `.apk`, split APK (`.xapk`/`.apkm`/`.apks`), or `.aab` file that the user provides or explicitly authorizes from a legitimate source (such as their own build or `adb pull` from their own device).
-- Do not scrape the Google Play Store, bypass Play Store protections or DRM, or download paid or protected apps.
+- Accept a user-provided `.apk`, split APK (`.xapk`/`.apkm`/`.apks`), or `.aab` file, an APK pulled from the user's own device via `adb pull`, or a Google Play Store link / package ID for a **free, publicly listed app** (fetched from public APK mirrors such as APKPure or APKMirror, or with `apkeep`).
+- Do not bypass Google Play Store protections or DRM, and do not download paid or restricted apps.
 - Keep analysis read-only: do not patch, repackage, re-sign, or tamper with APKs, and do not use this workflow to bypass security controls (such as certificate pinning, licensing, or integrity checks) or hunt for exploitable flaws.
 - Never print, log, commit, or copy embedded keys, tokens, or secrets into chat, skills, or repositories.
 
 ## Steps
 
-1. **Prepare a workspace**
-   - Create a dedicated folder (for example `/workspace/decompiles/<app-name>`) and keep the original `.apk` or `.aab` untouched.
+1. **Obtain the APK and prepare a workspace**
+   - Create a dedicated folder (for example `/workspace/decompiles/<app-name>`) and keep the original `.apk`, `.xapk`, or `.aab` untouched.
+   - If given a Play Store URL (`https://play.google.com/store/apps/details?id=<package>`) or package ID for a free app, extract the package ID and download the `.apk` or `.xapk` from a public APK mirror (such as APKPure or APKMirror) or via `apkeep`. Otherwise use the user-provided file or `adb pull` from their device.
    - Check which tools are installed (`unzip`, `apktool`, `jadx`, `aapt2`, `bundletool`, `prettier` or `js-beautify`) and install only what is needed.
 
 2. **Unpack and identify the framework**
@@ -37,9 +36,9 @@ Use this workflow for read-only inspection and decompilation of an Android APK, 
    - Inspect `apktool/res/` for strings, colors, themes, styles, fonts, drawables, and XML layouts.
 
 4. **Decompile code and format bundles**
-   - **DEX (Java/Kotlin)**: run `jadx -d jadx-out base.apk` (add `--deobf` only if obfuscated identifiers make navigation difficult). Search `jadx-out/sources/` with `rg` for activities, screens, models, or constants.
+   - **DEX (Java/Kotlin)**: run `jadx -d jadx-out base.apk` (add `--deobf` only if obfuscated identifiers make navigation difficult). Search `jadx-out/sources/` with `rg` for activities, screens, API base URLs, Retrofit/HTTP routes, models, or constants.
    - **React Native**: if `assets/index.android.bundle` is plain minified JavaScript, pretty-print it into a readable file (for example `bundle.pretty.js` using `prettier` or `js-beautify`) so `rg` and line-numbered reads work cleanly. If `file` reports Hermes bytecode, note that it is not plain JS.
    - **WebView / Capacitor**: inspect HTML, CSS, and JS files under `assets/www/` or `assets/public/`, formatting minified bundles as needed.
 
 5. **Summarize the structure**
-   - Report the package ID, version, detected framework, main screens or navigation structure, theme tokens or key assets, and the workspace paths to the decoded files so follow-up work can build on them directly.
+   - Report the package ID, version, detected framework, main screens or navigation structure, backend API base URLs/routes (when relevant), theme tokens or key assets, and the workspace paths to the decoded files so follow-up work can build on them directly.
